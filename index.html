@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPSS Takip Paneli - Başarı Yolculuğunuz</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Loading Spinner Overlay -->
+    <div id="loading-overlay" class="loading-overlay active">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- ================= AUTH SCREEN ================= -->
+    <div id="view-auth" class="auth-wrapper container-fluid hidden">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fa-solid fa-graduation-cap animate-bounce"></i>
+                    <span>KPSS Takip</span>
+                </div>
+                <h2>Hoş Geldiniz</h2>
+                <p id="auth-subtitle">Hedeflerinize bir adım daha yaklaşın</p>
+            </div>
+
+            <!-- Tab Buttons -->
+            <div class="auth-tabs">
+                <button id="tab-login-btn" class="auth-tab active" onclick="switchAuthTab('login')">Giriş Yap</button>
+                <button id="tab-register-btn" class="auth-tab" onclick="switchAuthTab('register')">Kayıt Ol</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-email"><i class="fa-regular fa-envelope"></i> E-posta Adresi</label>
+                    <input type="email" id="login-email" required placeholder="ornek@kpss.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password"><i class="fa-solid fa-lock"></i> Şifre</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Giriş Yap <i
+                        class="fa-solid fa-arrow-right-to-bracket"></i></button>
+            </form>
+
+            <!-- Register Form (Hidden by default) -->
+            <form id="register-form" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="register-username"><i class="fa-regular fa-user"></i> Kullanıcı Adı</label>
+                    <input type="text" id="register-username" required placeholder="kullanıcı_adi">
+                </div>
+                <div class="form-group">
+                    <label for="register-email"><i class="fa-regular fa-envelope"></i> E-posta Adresi</label>
+                    <input type="email" id="register-email" required placeholder="ornek@kpss.com">
+                </div>
+                <div class="form-group">
+                    <label for="register-password"><i class="fa-solid fa-lock"></i> Şifre</label>
+                    <input type="password" id="register-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-accent btn-block">Kayıt Ol <i
+                        class="fa-solid fa-user-plus"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP LAYOUT (DASHBOARD & APP) ================= -->
+    <div id="app-layout" class="app-layout hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>KPSS Takip</span>
+                </div>
+                <button id="sidebar-close" class="sidebar-toggle-btn mobile-only"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="user-profile-badge">
+                <div class="avatar">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <div class="info">
+                    <span class="username" id="user-display-name">Yükleniyor...</span>
+                    <span class="role" id="user-display-role">Öğrenci</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <ul>
+                    <li>
+                        <a href="#" class="menu-link active" data-target="view-dashboard"
+                            onclick="navigateTo('view-dashboard')">
+                            <i class="fa-solid fa-chart-line"></i> Ana Sayfa
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-link" data-target="view-questions"
+                            onclick="navigateTo('view-questions')">
+                            <i class="fa-solid fa-pen-to-square"></i> Soru Girişi & Analiz
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-link" data-target="view-flashcards"
+                            onclick="navigateTo('view-flashcards')">
+                            <i class="fa-solid fa-clone"></i> Bilgi Kartları
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-link" data-target="view-books" onclick="navigateTo('view-books')">
+                            <i class="fa-solid fa-book-open"></i> Önerilen Kitaplar
+                        </a>
+                    </li>
+                    <!-- Admin Panel - Only visible for admin role -->
+                    <li id="menu-item-admin" class="hidden">
+                        <a href="#" class="menu-link admin-link" data-target="view-admin"
+                            onclick="navigateTo('view-admin')">
+                            <i class="fa-solid fa-user-shield"></i> Yönetim Paneli
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn btn-outline-danger btn-block">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Çıkış Yap
+                </button>
+            </div>
+        </aside>
+
+        <!-- Top Header for Mobile & Desktop Actions -->
+        <div class="main-content-wrapper">
+            <header class="app-header">
+                <button id="sidebar-open" class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+                <h1 id="page-title">Ana Sayfa</h1>
+                <div class="header-actions">
+                    <span class="today-date" id="header-date">-- YYYY --</span>
+                </div>
+            </header>
+
+            <!-- Main Content Views Container -->
+            <main class="main-content">
+
+                <!-- 1. VIEW: DASHBOARD (HOME) -->
+                <div id="view-dashboard" class="content-view">
+                    <!-- Quick Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="icon-box color-1"><i class="fa-solid fa-check-double"></i></div>
+                            <div class="stat-info">
+                                <h3>Toplam Çözülen</h3>
+                                <p id="stat-total-questions">0 soru</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="icon-box color-2"><i class="fa-solid fa-calendar-day"></i></div>
+                            <div class="stat-info">
+                                <h3>Bugün Çözülen</h3>
+                                <p id="stat-today-questions">0 soru</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="icon-box color-3"><i class="fa-solid fa-graduation-cap"></i></div>
+                            <div class="stat-info">
+                                <h3>Kritik Konular</h3>
+                                <p id="stat-critical-count">0 aktif konu</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Welcome Box & Recent Logs -->
+                    <div class="dashboard-grid">
+                        <div class="card glass-card welcome-banner">
+                            <h2>Merhaba, <span class="text-gradient" id="welcome-username">Aday</span>!</h2>
+                            <p>KPSS sınav maratonunda hedefine ulaşmak için doğru yerdesin. Çalışmalarını günlük olarak
+                                kaydet, bilgi kartları ile tekrar yap ve gelişimini grafiklerle anlık olarak izle.</p>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary" onclick="navigateTo('view-questions')"><i
+                                        class="fa-solid fa-plus"></i> Soru Girişi Yap</button>
+                                <button class="btn btn-outline" onclick="navigateTo('view-flashcards')"><i
+                                        class="fa-solid fa-bolt"></i> Kartlarla Pratik Yap</button>
+                            </div>
+                        </div>
+
+                        <!-- Info Card: Critical Subjects per lesson -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-triangle-exclamation text-accent"></i> Derslerin En Çok Çıkan
+                                    Konuları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="critical-subjects-list" class="critical-subjects-list">
+                                    <!-- Dynamic content -->
+                                    <div class="loading-placeholder">Ders verileri yükleniyor...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DAILY QUESTION CARD (shown in dashboard) -->
+                <div id="daily-question-section" class="daily-question-wrapper" style="margin-top: 1.5rem;">
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-circle-question text-accent"></i> Günün Sorusu</h3>
+                            <span id="dq-date-label" class="dq-date-badge"></span>
+                        </div>
+                        <div class="card-body" id="daily-question-body">
+                            <div class="loading-placeholder">Günün sorusu yükleniyor...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. VIEW: QUESTION LOGS & CHART -->
+                <div id="view-questions" class="content-view hidden">
+                    <div class="question-layout">
+                        <!-- Left: Input Form -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-circle-plus"></i> Soru Girişi Ekle</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="question-log-form">
+                                    <div class="form-group">
+                                        <label for="question-lesson"><i class="fa-solid fa-book"></i> Ders Seçin</label>
+                                        <select id="question-lesson" required>
+                                            <option value="" disabled selected>Ders seçiniz...</option>
+                                            <option value="tarih">Tarih</option>
+                                            <option value="cografya">Coğrafya</option>
+                                            <option value="turkce">Türkçe</option>
+                                            <option value="matematik">Matematik</option>
+                                            <option value="anayasa">Vatandaşlık / Güncel</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="question-count"><i class="fa-solid fa-calculator"></i> Çözülen Soru
+                                            Sayısı</label>
+                                        <input type="number" id="question-count" min="1" required placeholder="Örn: 50">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="question-date"><i class="fa-regular fa-calendar"></i> Tarih</label>
+                                        <input type="date" id="question-date" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Veriyi Kaydet <i
+                                            class="fa-solid fa-cloud-arrow-up"></i></button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Right: Weekly Stats Graph -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-column"></i> Son 7 Günlük Performans Grafiği</h3>
+                            </div>
+                            <div class="card-body chart-container">
+                                <canvas id="weekly-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. VIEW: FLASHCARDS -->
+                <div id="view-flashcards" class="content-view hidden">
+                    <div class="flashcards-control-panel">
+                        <div class="form-group inline-select">
+                            <label for="flashcard-lesson-select"><i class="fa-solid fa-filter"></i> Ders Seç:</label>
+                            <select id="flashcard-lesson-select">
+                                <option value="tarih" selected>Tarih</option>
+                                <option value="cografya">Coğrafya</option>
+                                <option value="turkce">Türkçe</option>
+                                <option value="matematik">Matematik</option>
+                                <option value="anayasa">Vatandaşlık / Güncel</option>
+                            </select>
+                        </div>
+                        <div class="deck-info">
+                            <span id="deck-progress">Kart 0 / 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Flashcard 3D Wrapper -->
+                    <div class="flashcard-container">
+                        <div class="flashcard" id="main-flashcard">
+                            <div class="flashcard-inner">
+                                <!-- Front Face -->
+                                <div class="flashcard-front">
+                                    <div class="card-watermark"><i class="fa-solid fa-graduation-cap"></i></div>
+                                    <div class="card-content">
+                                        <p id="flashcard-front-text">Lütfen bir ders seçin veya bilgi kartı ekleyin.</p>
+                                    </div>
+                                    <div class="card-tip"><i class="fa-solid fa-rotate-left"></i> Çevirmek için tıklayın
+                                    </div>
+                                </div>
+                                <!-- Back Face -->
+                                <div class="flashcard-back">
+                                    <div class="card-watermark"><i class="fa-regular fa-lightbulb"></i></div>
+                                    <div class="card-content">
+                                        <p id="flashcard-back-text">Cevap burada görüntülenecektir.</p>
+                                    </div>
+                                    <div class="card-tip"><i class="fa-solid fa-rotate-left"></i> Soruya geri dönmek
+                                        için tıklayın</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Buttons -->
+                    <div class="flashcard-nav">
+                        <button class="btn btn-outline" id="prev-card-btn"><i class="fa-solid fa-chevron-left"></i>
+                            Önceki</button>
+                        <button class="btn btn-accent" id="flip-card-btn"><i class="fa-solid fa-rotate"></i>
+                            Çevir</button>
+                        <button class="btn btn-outline" id="next-card-btn">Sonraki <i
+                                class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- 4. VIEW: BOOKS -->
+                <div id="view-books" class="content-view hidden">
+                    <div class="section-intro">
+                        <h2>En Çok Tercih Edilen KPSS Kitapları</h2>
+                        <p>Sınava hazırlık sürecinde adayların en çok tercih ettiği, güncel müfredata uygun soru
+                            bankaları ve konu anlatımlı kaynaklar.</p>
+                    </div>
+                    <div id="books-grid" class="books-grid">
+                        <!-- Dynamic books loading -->
+                        <div class="loading-placeholder">Kitap listesi yükleniyor...</div>
+                    </div>
+                </div>
+
+                <!-- 5. VIEW: ADMIN CONTROL PANEL -->
+                <div id="view-admin" class="content-view hidden">
+                    <div class="admin-grid">
+                        <!-- Add Flashcard form -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-plus"></i> Yeni Bilgi Kartı Ekle</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="admin-flashcard-form">
+                                    <div class="form-group">
+                                        <label for="admin-card-lesson"><i class="fa-solid fa-book"></i> Ders
+                                            Seçin</label>
+                                        <select id="admin-card-lesson" required>
+                                            <option value="" disabled selected>Ders seçiniz...</option>
+                                            <option value="tarih">Tarih</option>
+                                            <option value="cografya">Coğrafya</option>
+                                            <option value="turkce">Türkçe</option>
+                                            <option value="matematik">Matematik</option>
+                                            <option value="anayasa">Vatandaşlık / Güncel</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="admin-card-front"><i class="fa-solid fa-question"></i> Kartın Önü
+                                            (Soru / Bilgi)</label>
+                                        <textarea id="admin-card-front" rows="3" required
+                                            placeholder="Örn: Osmanlı Devleti'nin kurucusu kimdir?"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="admin-card-back"><i class="fa-solid fa-key"></i> Kartın Arkası
+                                            (Cevap)</label>
+                                        <textarea id="admin-card-back" rows="3" required
+                                            placeholder="Örn: Osman Bey"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Kartı Kaydet <i
+                                            class="fa-solid fa-floppy-disk"></i></button>
+                                </form>
+
+                                <!-- Existing Cards List -->
+                                <div class="admin-list-container">
+                                    <h4>Dersin Mevcut Kartları</h4>
+                                    <div id="admin-cards-list" class="admin-items-list">
+                                        <p class="empty-list-text">Önce ders seçiniz.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Update Book suggestions -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-book-medical"></i> Önerilen Kitap Ekle / Güncelle</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="admin-book-form">
+                                    <div class="form-group">
+                                        <label for="admin-book-title"><i class="fa-solid fa-heading"></i> Kitap
+                                            Adı</label>
+                                        <input type="text" id="admin-book-title" required
+                                            placeholder="Örn: KPSS Tarih Soru Bankası">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="admin-book-author"><i class="fa-solid fa-user-pen"></i> Yazar /
+                                            Yayınevi</label>
+                                        <input type="text" id="admin-book-author" required
+                                            placeholder="Örn: Benim Hocam Yayınları">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="admin-book-image-file"><i class="fa-solid fa-image"></i> Kitap
+                                            Görseli (Bilgisayardan Seç)</label>
+                                        <div class="file-upload-wrapper" id="book-image-upload-wrapper">
+                                            <input type="file" id="admin-book-image-file" accept="image/*"
+                                                style="display:none">
+                                            <div class="file-upload-area" id="book-image-drop-area"
+                                                onclick="document.getElementById('admin-book-image-file').click()">
+                                                <div id="book-image-preview-container" class="file-upload-placeholder">
+                                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                                    <span>Resim seçmek için tıklayın</span>
+                                                    <small>PNG, JPG, WEBP desteklenir</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="admin-book-url"><i class="fa-solid fa-link"></i> Satın Alma / Detay
+                                            Linki (URL)</label>
+                                        <input type="url" id="admin-book-url" required
+                                            placeholder="Mağaza veya detay linki">
+                                    </div>
+                                    <button type="submit" class="btn btn-accent btn-block">Kitabı Kaydet <i
+                                            class="fa-solid fa-floppy-disk"></i></button>
+                                </form>
+
+                                <!-- Existing Books List -->
+                                <div class="admin-list-container">
+                                    <h4>Mevcut Kitaplar</h4>
+                                    <div id="admin-books-list" class="admin-items-list">
+                                        <p class="empty-list-text">Yükleniyor...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Manage Lessons Critical Subjects -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-list-check"></i> Dersin Kritik Konularını Güncelle</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="admin-lesson-form">
+                                    <div class="form-group">
+                                        <label for="admin-lesson-id"><i class="fa-solid fa-book"></i> Ders Seçin</label>
+                                        <select id="admin-lesson-id" required>
+                                            <option value="" disabled selected>Ders seçiniz...</option>
+                                            <option value="tarih">Tarih</option>
+                                            <option value="cografya">Coğrafya</option>
+                                            <option value="turkce">Türkçe</option>
+                                            <option value="matematik">Matematik</option>
+                                            <option value="anayasa">Vatandaşlık / Güncel</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="admin-lesson-subjects"><i class="fa-solid fa-tags"></i> Yeni Konu
+                                            Ekle (Virgülle Birden Çok Eklenebilir)</label>
+                                        <input type="text" id="admin-lesson-subjects" required
+                                            placeholder="Örn: İslamiyet Öncesi, Osmanlı Tarihi">
+                                    </div>
+                                    <button type="submit" class="btn btn-outline-primary btn-block">Konu Ekle / Güncelle
+                                        <i class="fa-solid fa-plus"></i></button>
+                                </form>
+
+                                <!-- Existing Subjects List -->
+                                <div class="admin-list-container">
+                                    <h4>Dersin Mevcut Konuları</h4>
+                                    <div id="admin-subjects-list" class="admin-subjects-tags-list">
+                                        <p class="empty-list-text">Önce ders seçiniz.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Daily Question Management -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-circle-question"></i> Günlük Soru Ekle</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="admin-daily-question-form">
+                                    <div class="form-group">
+                                        <label for="dq-date"><i class="fa-regular fa-calendar"></i> Tarih (Hangi Gün
+                                            Gösterilsin)</label>
+                                        <input type="date" id="dq-date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="dq-question"><i class="fa-solid fa-question"></i> Soru</label>
+                                        <textarea id="dq-question" rows="3" required
+                                            placeholder="Örn: Osmanlı Devleti hangi yılda kurulmuştur?"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa-solid fa-list-ul"></i> Şıklar</label>
+                                        <div class="dq-options-grid">
+                                            <div class="dq-option-row">
+                                                <span class="dq-option-label option-a">A</span>
+                                                <input type="text" id="dq-opt-a" required placeholder="A şıkkı">
+                                            </div>
+                                            <div class="dq-option-row">
+                                                <span class="dq-option-label option-b">B</span>
+                                                <input type="text" id="dq-opt-b" required placeholder="B şıkkı">
+                                            </div>
+                                            <div class="dq-option-row">
+                                                <span class="dq-option-label option-c">C</span>
+                                                <input type="text" id="dq-opt-c" required placeholder="C şıkkı">
+                                            </div>
+                                            <div class="dq-option-row">
+                                                <span class="dq-option-label option-d">D</span>
+                                                <input type="text" id="dq-opt-d" required placeholder="D şıkkı">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="dq-answer"><i class="fa-solid fa-check-circle"></i> Doğru
+                                            Cevap</label>
+                                        <select id="dq-answer" required>
+                                            <option value="" disabled selected>Doğru şıkkı seçin...</option>
+                                            <option value="A">A</option>
+                                            <option value="B">B</option>
+                                            <option value="C">C</option>
+                                            <option value="D">D</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="dq-explanation"><i class="fa-solid fa-lightbulb"></i> Açıklama
+                                            (İsteğe Bağlı)</label>
+                                        <textarea id="dq-explanation" rows="2"
+                                            placeholder="Cevabın açıklaması..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Soruyu Kaydet <i
+                                            class="fa-solid fa-floppy-disk"></i></button>
+                                </form>
+
+                                <div class="admin-list-container">
+                                    <h4>Kayıtlı Günlük Sorular</h4>
+                                    <div id="admin-dq-list" class="admin-items-list">
+                                        <p class="empty-list-text">Yükleniyor...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Firebase Compat SDKs (Loads globally to support file:/// protocol) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <!-- Script Entrypoint -->
+    <script src="app.js"></script>
+</body>
+
+</html>
